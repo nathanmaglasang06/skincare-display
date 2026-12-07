@@ -203,14 +203,36 @@ void applyLocal(const Pending& p) {
 
 bool wifiUp(void (*poll)()) {
   if (WiFi.status() == WL_CONNECTED) return true;
+  WiFi.persistent(false);
   WiFi.mode(WIFI_STA);
+  // As CrossPoint does: look on every channel and pick the strongest AP.
+  WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
+  WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   const unsigned long start = millis();
+  wl_status_t last = WL_IDLE_STATUS;
   while (WiFi.status() != WL_CONNECTED && millis() - start < config::WIFI_TIMEOUT_MS) {
+    if (WiFi.status() != last) {
+      last = WiFi.status();
+      Serial.printf("[wifi] %lu ms: status %d\n", millis() - start, static_cast<int>(last));
+    }
     if (poll) poll();
     delay(20);
   }
-  return WiFi.status() == WL_CONNECTED;
+  if (WiFi.status() == WL_CONNECTED) {
+    WiFi.setSleep(false);  // modem sleep can stall requests for seconds
+    Serial.printf("[wifi] connected in %lu ms, RSSI %d\n", millis() - start, WiFi.RSSI());
+    return true;
+  }
+  // Log what is in range (the C3 only sees 2.4 GHz networks).
+  Serial.printf("[wifi] no connection to \"%s\": status %d\n", WIFI_SSID, static_cast<int>(WiFi.status()));
+  WiFi.disconnect();
+  const int n = WiFi.scanNetworks();
+  Serial.printf("[wifi] scan: %d networks\n", n);
+  for (int i = 0; i < n; ++i)
+    Serial.printf("[wifi]   %s ch%d %ddBm\n", WiFi.SSID(i).c_str(), WiFi.channel(i), WiFi.RSSI(i));
+  WiFi.scanDelete();
+  return false;
 }
 
 void wifiDown() {
