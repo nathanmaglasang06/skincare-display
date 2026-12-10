@@ -1,7 +1,7 @@
 # skincare-display
 
 Firmware for an Xteink X3 that shows tonight's tretinoin call, azelaic acid, and days since the last
-hair wash and body exfoliation, and logs them to [skincare-log](https://github.com/nathanmaglasang06/skincare-log)
+hair wash and body tretinoin, and logs them to [skincare-log](https://github.com/nathanmaglasang06/skincare-log)
 from its front buttons. Built on the [FreeInk SDK](https://github.com/Free-Ink/freeink-sdk) (submodule).
 
 ## How it behaves

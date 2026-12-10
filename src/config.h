@@ -32,7 +32,9 @@ constexpr unsigned long WIFI_TIMEOUT_MS = 12000;
 struct ItemConfig {
   const char* id;
   const char* label;
-  const char* doneVerb;  // "Washed 3 days ago"
+  const char* when;      // "Due tonight", "Done this morning"
+  const char* off;       // days it isn't due ("Face wash night"); items with every > 1
+  const char* lastVerb;  // items without a target: "Last washed Mon 7 Dec"
   uint8_t every;
   uint8_t button;  // InputManager button that logs it (see BTN_* below)
 };
@@ -43,10 +45,10 @@ constexpr uint8_t BTN_BACK = 0, BTN_CONFIRM = 1, BTN_LEFT = 2, BTN_RIGHT = 3;
 // Landscape, the panel's native orientation: the front buttons run down the
 // right-hand edge. If a press lands on the wrong row, swap the buttons here.
 constexpr ItemConfig ITEMS[] = {
-    {"tret", "Tretinoin", "Used", 2, BTN_RIGHT},
-    {"azelaic", "Azelaic acid", "Used", 1, BTN_LEFT},
-    {"hair", "Hair wash", "Washed", 0, BTN_CONFIRM},
-    {"body", "Body exfoliation", "Exfoliated", 0, BTN_BACK},
+    {"tret", "Tretinoin", "tonight", "Face wash night", "Last used", 2, BTN_RIGHT},
+    {"azelaic", "Azelaic acid", "today", "Not due", "Last used", 1, BTN_LEFT},
+    {"hair", "Hair wash", "today", "Not due", "Last washed", 0, BTN_CONFIRM},
+    {"bodytret", "Body tretinoin", "this morning", "Not due", "Last used", 1, BTN_BACK},
 };
 
 }  // namespace config

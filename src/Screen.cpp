@@ -59,24 +59,28 @@ void formatDate(int32_t day, char* buf, size_t n) {
 }
 
 // The line under the item's name.
-void detailText(int i, uint8_t every, const skin::View& v, char* buf, size_t n) {
+void detailText(int i, int32_t today, uint8_t every, const skin::View& v, char* buf, size_t n) {
+  const config::ItemConfig& c = config::ITEMS[i];
   char ago[24];
   skin::formatAgo(v.daysSince, ago, sizeof ago);
-  const char* dueWord = every == 1 ? "Due today" : "Due tonight";
   if (v.doneToday) {
-    snprintf(buf, n, "%s", v.backToBack ? "Done - but also last night!" : every == 1 ? "Done today" : "Done tonight");
+    snprintf(buf, n, "%s", v.backToBack ? "Done - but also last night!" : every == 0 ? "Done today" : "");
+    if (!*buf) snprintf(buf, n, "Done %s", c.when);
   } else if (every == 0) {
-    if (v.daysSince < 0)
+    if (v.daysSince < 0) {
       snprintf(buf, n, "Not logged yet");
-    else
-      snprintf(buf, n, "%s %s", config::ITEMS[i].doneVerb, ago);
+    } else {
+      char date[24];
+      formatDate(today - v.daysSince, date, sizeof date);
+      snprintf(buf, n, "%s %s (%s)", c.lastVerb, date, ago);
+    }
   } else if (v.due) {
     if (v.daysSince < 0)
-      snprintf(buf, n, "%s", dueWord);
+      snprintf(buf, n, "Due %s", c.when);
     else
-      snprintf(buf, n, "%s - used %s", dueWord, ago);
+      snprintf(buf, n, "Due %s - used %s", c.when, ago);
   } else {
-    snprintf(buf, n, "Rest night - used %s", ago);
+    snprintf(buf, n, "%s - used %s", c.off, ago);
   }
 }
 
@@ -106,7 +110,7 @@ void draw(uint8_t* fb, int16_t widthBytes, const Data& d) {
 
   // Header: tonight's tretinoin call, white on black.
   target.fill(Rect{0, 0, W, HEADER_H}, black);
-  const char* head = views[0].doneToday ? "TRETINOIN DONE" : views[0].due ? "TRETINOIN TONIGHT" : "REST NIGHT";
+  const char* head = views[0].doneToday ? "TRETINOIN DONE" : views[0].due ? "TRETINOIN TONIGHT" : "FACE WASH NIGHT";
   target.text(Rect{MARGIN, 10, i16(W - 2 * MARGIN), i16(HEADER_H - 10)}, head,
               style(HEAD, TextAlign::Left, Color::White));
 
@@ -140,7 +144,7 @@ void draw(uint8_t* fb, int16_t widthBytes, const Data& d) {
     const int16_t textW = i16(W - tx - (d.mode == Mode::Asleep ? MARGIN : 170));
     target.text(Rect{tx, i16(y + 10), textW, 42}, config::ITEMS[i].label, style(TITLE));
     char detail[64];
-    detailText(i, every, v, detail, sizeof detail);
+    detailText(i, d.today, every, v, detail, sizeof detail);
     target.text(Rect{tx, i16(y + 52), textW, 34}, detail, style(BODY));
 
     // Hint pill beside the physical button on the right edge.

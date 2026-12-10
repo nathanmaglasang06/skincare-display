@@ -23,10 +23,11 @@ int main(int argc, char** argv) {
   ItemState items[ITEM_COUNT];
   items[0].every = 2;
   items[1].every = 1;
+  items[3].every = 1;
   items[0].last = today - 2;
   items[1].last = today - 1;
   items[2].last = today - 3;
-  items[3].last = today - 6;
+  items[3].last = today - 1;
 
   screen::Data d;
   d.today = today;
@@ -46,7 +47,8 @@ int main(int argc, char** argv) {
   items[0].last = today - 1;
   items[0].prev = NONE;
   items[1].last = today - 1;
-  items[2].last = NONE;
+  items[2].last = today - 4;
+  items[3].last = today;
   d.mode = screen::Mode::Asleep;
   d.pending = 2;
   d.battery = 12;
